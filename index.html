@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Maya: Lembaga & Produk Keuangan - Fase E</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #047857; /* Emerald Green for Finance */
+            --primary-dark: #064e3b;
+            --secondary: #d97706; /* Gold/Amber */
+            --accent: #2563eb;
+            --danger: #ef4444;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: #020617;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        /* 16:9 Aspect Ratio Container */
+        #app-container {
+            width: 1280px;
+            height: 720px;
+            background-color: var(--bg-color);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0,0,0,0.8);
+            transform-origin: center center;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            background-color: var(--bg-color);
+        }
+
+        .screen.active {
+            display: flex;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- SPLASH SCREEN --- */
+        #splash-screen {
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #064e3b, #047857, #10b981);
+            color: white;
+            z-index: 100;
+        }
+
+        .splash-icon {
+            width: 320px;
+            height: auto;
+            border-radius: 24px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            margin-bottom: 40px;
+            border: 5px solid white;
+            background: white;
+            object-fit: contain;
+        }
+
+        .splash-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 38px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+        }
+
+        .splash-subtitle {
+            font-size: 22px;
+            opacity: 0.9;
+            margin-bottom: 50px;
+            font-weight: 600;
+        }
+
+        .loading-container {
+            width: 450px;
+            text-align: center;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 14px;
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #f59e0b; /* Gold */
+            border-radius: 10px;
+            transition: width 0.1s ease;
+        }
+
+        .btn-start {
+            display: none;
+            padding: 16px 55px;
+            font-size: 26px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            color: #064e3b;
+            background-color: #fbbf24;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.3);
+            background-color: #f59e0b;
+        }
+        
+        .btn-start:active {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        /* --- APP HEADER --- */
+        .app-header {
+            height: 85px;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .app-logo {
+            height: 55px;
+            width: auto;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        .header-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 24px;
+            color: var(--primary-dark);
+        }
+
+        .app-tabs {
+            display: flex;
+            gap: 12px;
+        }
+
+        .tab-btn {
+            padding: 10px 22px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 17px;
+            color: var(--text-muted);
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(4, 120, 87, 0.3);
+        }
+
+        /* --- CONTENT AREA --- */
+        .content-area {
+            flex: 1;
+            padding: 30px 40px;
+            display: flex;
+            gap: 20px;
+            height: calc(720px - 85px);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-main);
+            margin-bottom: 25px;
+            font-size: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h2 i { color: var(--primary); }
+
+        p {
+            font-size: 18px;
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+
+        /* --- TEORI TAB --- */
+        .grid-teori {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .theory-box {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 16px;
+            border-left: 6px solid var(--primary);
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            transition: transform 0.2s;
+        }
+        
+        .theory-box:hover {
+            transform: translateX(5px);
+        }
+
+        .theory-box h3 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- PROSEDUR TAB --- */
+        .steps-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .step-number {
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 24px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(4,120,87,0.3);
+        }
+
+        /* --- SIMULASI TAB --- */
+        .sim-layout {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .sim-dashboard {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .client-desk {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .client-dialogue {
+            background: white;
+            border: 2px solid var(--secondary);
+            padding: 25px 40px;
+            border-radius: 20px;
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-main);
+            text-align: center;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            max-width: 800px;
+        }
+
+        .client-dialogue::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 20px 20px 0;
+            border-style: solid;
+            border-color: var(--secondary) transparent transparent transparent;
+            display: block;
+            width: 0;
+        }
+        .client-dialogue::before {
+            content: '';
+            position: absolute;
+            bottom: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 18px 18px 0;
+            border-style: solid;
+            border-color: white transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 1;
+        }
+
+        .institutions-grid {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .inst-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            width: 180px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .inst-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(4,120,87,0.15);
+        }
+
+        .inst-card:active {
+            transform: translateY(0);
+        }
+
+        .inst-icon {
+            font-size: 40px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .inst-name {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--text-main);
+        }
+
+        .sim-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: auto;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-reset { background: var(--danger); color: white; }
+        .btn-reset:hover { background: #dc2626; }
+        .btn-reset:active { transform: scale(0.95); }
+
+        .btn-next { background: var(--accent); color: white; display: none; }
+        .btn-next:hover { background: #1d4ed8; }
+        .btn-next:active { transform: scale(0.95); }
+
+        /* --- LKPD TAB --- */
+        .lkpd-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        .lkpd-table th, .lkpd-table td {
+            border: 1px solid #cbd5e1;
+            padding: 15px 20px;
+            text-align: left;
+            font-size: 18px;
+        }
+
+        .lkpd-table th { background-color: var(--primary); color: white; font-family: 'Poppins', sans-serif;}
+        .lkpd-table td { background-color: white; color: var(--text-main); }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #cbd5e1;
+            font-family: 'Nunito', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+        }
+        select:focus { border-color: var(--primary); }
+
+        .btn-check {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(217, 119, 6, 0.3);
+        }
+
+        .btn-check:hover { background: #b45309; }
+        .btn-check:active { transform: scale(0.98); }
+        
+        .feedback {
+            font-weight: bold;
+            font-size: 20px;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        /* --- PENGEMBANG TAB --- */
+        .dev-profile {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 50px;
+            height: 100%;
+            padding: 20px;
+        }
+
+        .dev-photo {
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 8px solid white;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .dev-info h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 48px;
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+
+        .dev-info h3 {
+            font-size: 24px;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .dev-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #ecfdf5;
+            color: var(--primary);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+            border: 1px solid #a7f3d0;
+        }
+
+        /* Modal Feedback Simulation */
+        #sim-feedback {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: white;
+            padding: 30px 50px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            z-index: 50;
+            display: none;
+            opacity: 0;
+            transition: all 0.3s;
+            border: 4px solid var(--primary);
+        }
+
+        #sim-feedback.show {
+            display: block;
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        #sim-feedback i { font-size: 60px; margin-bottom: 15px; }
+        .success-icon { color: #10b981; }
+        .error-icon { color: #ef4444; }
+
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <!-- SPLASH SCREEN -->
+        <div id="splash-screen" class="screen active">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg6d8gi0zDLyXdFj9QG24bPt8rp9whDXM_BiFjmvvG9d_hD8rJ1bvXTmFK2pi7IXGTrqCD1oHyD3SKETVE33cCoPTLXsNobmfp5-V0ECZxH0I-Y9EYJVjsoaDf_QC72hwvLyOPTsKVcuwNJB8tmmT7bqk1z4DnsrlAe0gxwTiJzlcZB4AHfZsAIhwXp66g/s1024/thumbnail_edukasi_16x9.png" alt="Icon Aplikasi" class="splash-icon">
+            <div class="splash-title">LABORATORIUM MAYA EKONOMI</div>
+            <div class="splash-subtitle">Materi: Lembaga dan Produk Keuangan | Fase E</div>
+            
+            <div class="loading-container" id="loading-ui">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <p style="color: white; font-weight: 600;">Memuat aset modul dan efek suara...</p>
+            </div>
+            
+            <button class="btn-start" id="btn-start" onclick="startApp()">MULAI LAB <i class="fa-solid fa-play-circle" style="margin-left: 10px;"></i></button>
+        </div>
+
+        <!-- MAIN APP INTERFACE -->
+        <div id="main-app" class="screen">
+            <!-- App Header -->
+            <div class="app-header">
+                <div class="header-left">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg6d8gi0zDLyXdFj9QG24bPt8rp9whDXM_BiFjmvvG9d_hD8rJ1bvXTmFK2pi7IXGTrqCD1oHyD3SKETVE33cCoPTLXsNobmfp5-V0ECZxH0I-Y9EYJVjsoaDf_QC72hwvLyOPTsKVcuwNJB8tmmT7bqk1z4DnsrlAe0gxwTiJzlcZB4AHfZsAIhwXp66g/s1024/thumbnail_edukasi_16x9.png" alt="App Icon" class="app-logo">
+                    <div class="header-title">Ekonomi Interaktif</div>
+                </div>
+                <div class="app-tabs">
+                    <button class="tab-btn active" onclick="switchTab('teori', this)">Teori</button>
+                    <button class="tab-btn" onclick="switchTab('prosedur', this)">Prosedur</button>
+                    <button class="tab-btn" onclick="switchTab('simulasi', this)">Simulasi</button>
+                    <button class="tab-btn" onclick="switchTab('lkpd', this)">LKPD</button>
+                    <button class="tab-btn" onclick="switchTab('pengembang', this)">Pengembang</button>
+                </div>
+            </div>
+
+            <!-- TEORI TAB -->
+            <div id="tab-teori" class="content-area">
+                <div class="card">
+                    <h2><i class="fa-solid fa-book-open"></i> Peta Konsep Lembaga Keuangan</h2>
+                    <div class="grid-teori">
+                        <div class="theory-box">
+                            <h3><i class="fa-solid fa-building-columns"></i> 1. Bank (Bank Sentral, Umum, BPR)</h3>
+                            <p>Lembaga yang menghimpun dana dari masyarakat (Simpanan/Tabungan, Deposito, Giro) dan menyalurkannya kembali dalam bentuk kredit/pinjaman. Juga melayani jasa lalu lintas pembayaran.</p>
+                        </div>
+                        <div class="theory-box">
+                            <h3><i class="fa-solid fa-shield-halved"></i> 2. Asuransi</h3>
+                            <p>Lembaga yang memberikan proteksi atau perlindungan finansial dari risiko tak terduga (kesehatan, jiwa, kerugian) dengan cara nasabah membayar premi secara berkala.</p>
+                        </div>
+                        <div class="theory-box">
+                            <h3><i class="fa-solid fa-scale-balanced"></i> 3. Pegadaian</h3>
+                            <p>Lembaga keuangan bukan bank yang memberikan pinjaman dana tunai secara cepat kepada masyarakat dengan sistem gadai (menjaminkan barang berharga seperti emas atau BPKB).</p>
+                        </div>
+                        <div class="theory-box">
+                            <h3><i class="fa-solid fa-chart-line"></i> 4. Pasar Modal</h3>
+                            <p>Tempat bertemunya pihak yang butuh dana jangka panjang (perusahaan) dengan investor. Produknya berupa Saham, Obligasi (surat utang), dan Reksa Dana.</p>
+                        </div>
+                        <div class="theory-box">
+                            <h3><i class="fa-solid fa-hand-holding-dollar"></i> 5. Dana Pensiun</h3>
+                            <p>Lembaga yang mengelola dana yang disisihkan peserta selama masa kerja, untuk kemudian dibayarkan kembali saat peserta tersebut memasuki usia pensiun.</p>
+                        </div>
+                        <div class="theory-box">
+                            <h3><i class="fa-solid fa-car"></i> 6. Lembaga Pembiayaan (Leasing)</h3>
+                            <p>Lembaga yang menyediakan dana atau barang modal dengan hak opsi, biasanya digunakan masyarakat untuk kredit kendaraan bermotor atau mesin usaha.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROSEDUR TAB -->
+            <div id="tab-prosedur" class="content-area" style="display: none;">
+                <div class="card">
+                    <h2><i class="fa-solid fa-list-check"></i> Petunjuk Simulasi Konsultan Keuangan</h2>
+                    <p style="margin-bottom: 30px;">Dalam simulasi ini, Anda akan berperan sebagai perencana keuangan independen. Ikuti langkah berikut:</p>
+                    
+                    <div class="steps-container">
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <div>
+                                <h3 style="font-size: 22px; color: var(--primary-dark); margin-bottom: 5px;">Analisis Kebutuhan Klien</h3>
+                                <p>Baca baik-baik keluhan atau tujuan finansial dari klien yang muncul pada kotak dialog di layar.</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <div>
+                                <h3 style="font-size: 22px; color: var(--primary-dark); margin-bottom: 5px;">Pilih Lembaga yang Tepat</h3>
+                                <p>Klik salah satu dari 5 kartu lembaga keuangan (Bank, Asuransi, Pegadaian, Pasar Modal, atau Dana Pensiun) yang menawarkan produk paling sesuai untuk memecahkan masalah klien tersebut.</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <div>
+                                <h3 style="font-size: 22px; color: var(--primary-dark); margin-bottom: 5px;">Cek Hasil dan Lanjutkan</h3>
+                                <p>Sistem akan memberikan umpan balik (Benar/Salah). Jika benar, klik "Klien Selanjutnya" untuk memproses kasus berikutnya. Anda bisa mereset simulasi kapan saja.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIMULASI TAB -->
+            <div id="tab-simulasi" class="content-area" style="display: none;">
+                <div class="card sim-layout">
+                    
+                    <div class="sim-dashboard">
+                        <div style="font-size: 20px; font-weight: bold; color: var(--text-main);">
+                            <i class="fa-solid fa-users"></i> Klien Antre: <span id="client-count">1 / 5</span>
+                        </div>
+                        <div style="font-size: 20px; font-weight: bold; color: var(--primary);">
+                            <i class="fa-solid fa-star"></i> Skor Reputasi: <span id="sim-score">0</span>
+                        </div>
+                    </div>
+
+                    <div class="client-desk">
+                        <!-- Client Request -->
+                        <div class="client-dialogue" id="client-text">
+                            "Saya butuh dana tunai cepat hari ini juga untuk biaya rumah sakit anak saya. Saya punya kalung emas yang bisa dijaminkan."
+                        </div>
+
+                        <!-- Options -->
+                        <div class="institutions-grid">
+                            <div class="inst-card" onclick="checkSimulation('Bank')">
+                                <i class="fa-solid fa-building-columns inst-icon"></i>
+                                <div class="inst-name">Bank</div>
+                            </div>
+                            <div class="inst-card" onclick="checkSimulation('Pegadaian')">
+                                <i class="fa-solid fa-scale-balanced inst-icon"></i>
+                                <div class="inst-name">Pegadaian</div>
+                            </div>
+                            <div class="inst-card" onclick="checkSimulation('Asuransi')">
+                                <i class="fa-solid fa-shield-halved inst-icon"></i>
+                                <div class="inst-name">Asuransi</div>
+                            </div>
+                            <div class="inst-card" onclick="checkSimulation('Pasar Modal')">
+                                <i class="fa-solid fa-chart-line inst-icon"></i>
+                                <div class="inst-name">Pasar Modal</div>
+                            </div>
+                            <div class="inst-card" onclick="checkSimulation('Dana Pensiun')">
+                                <i class="fa-solid fa-hand-holding-dollar inst-icon"></i>
+                                <div class="inst-name">Dana Pensiun</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sim-controls">
+                        <button class="btn btn-reset" onclick="resetSim()"><i class="fa-solid fa-rotate-right"></i> Reset Simulasi</button>
+                        <button class="btn btn-next" id="btn-next-client" onclick="nextClient()">Klien Berikutnya <i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+
+                    <!-- Feedback Modal -->
+                    <div id="sim-feedback">
+                        <div id="feedback-icon"></div>
+                        <h2 id="feedback-title" style="margin-bottom: 10px;">Benar!</h2>
+                        <p id="feedback-desc" style="margin-bottom: 0;">Pegadaian adalah solusi tepat untuk gadai emas.</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- LKPD TAB -->
+            <div id="tab-lkpd" class="content-area" style="display: none;">
+                <div class="card" style="overflow-y: auto;">
+                    <h2><i class="fa-solid fa-pen-to-square"></i> Lembar Kerja Peserta Didik (LKPD)</h2>
+                    <p>Pilihlah institusi atau produk keuangan yang paling tepat untuk masing-masing skenario di bawah ini!</p>
+                    
+                    <table class="lkpd-table">
+                        <thead>
+                            <tr>
+                                <th width="5%">No</th>
+                                <th width="50%">Skenario Kebutuhan Masyarakat</th>
+                                <th width="45%">Institusi / Produk yang Tepat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>Bapak Yanto ingin membeli motor baru secara mengangsur tiap bulan karena tabungannya belum cukup.</td>
+                                <td>
+                                    <select id="lkpd-1">
+                                        <option value="">-- Pilih Jawaban --</option>
+                                        <option value="bank">Bank Sentral</option>
+                                        <option value="leasing">Lembaga Pembiayaan (Leasing)</option>
+                                        <option value="modal">Pasar Modal</option>
+                                        <option value="pensiun">Dana Pensiun</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>Perusahaan PT. Maju Jaya membutuhkan tambahan modal miliaran rupiah untuk ekspansi pabrik dengan cara menerbitkan saham.</td>
+                                <td>
+                                    <select id="lkpd-2">
+                                        <option value="">-- Pilih Jawaban --</option>
+                                        <option value="bank">Bank Perkreditan Rakyat</option>
+                                        <option value="asuransi">Asuransi Jiwa</option>
+                                        <option value="pegadaian">Pegadaian</option>
+                                        <option value="modal">Pasar Modal</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>Siti menyisihkan gaji tiap bulan dari usianya 25 tahun agar memiliki bekal hidup saat usianya mencapai 55 tahun dan tidak bekerja lagi.</td>
+                                <td>
+                                    <select id="lkpd-3">
+                                        <option value="">-- Pilih Jawaban --</option>
+                                        <option value="pensiun">Lembaga Dana Pensiun</option>
+                                        <option value="leasing">Lembaga Pembiayaan</option>
+                                        <option value="pegadaian">Pegadaian</option>
+                                        <option value="asuransi">Asuransi Kerugian</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <button class="btn-check" onclick="checkLKPD()">Cek Hasil Evaluasi <i class="fa-solid fa-clipboard-check" style="margin-left: 8px;"></i></button>
+                        <div id="lkpd-feedback" class="feedback"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PENGEMBANG TAB -->
+            <div id="tab-pengembang" class="content-area" style="display: none;">
+                <div class="card">
+                    <div class="dev-profile">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEitQrDDn2QvvrCQ5ggfKgrR-8GdK8px8QmKnriXd1P5eZuHiXlhAW_40xj-FZufe84CT-TgxfHsbDzcGrvWMCIbQY_xYJqCWCvCAim2jaXZrpHTIZsnIg87coLlY2lILoQuQuaGUOQMI6VSUHsuGYJOVAqlbrhxWvrRQtJcw3S9Apqvd801RzydivxQU9M/s320/WhatsApp%20Image%202026-06-19%20at%2008.20.05.jpeg" alt="Foto Pengembang" class="dev-photo">
+                        <div class="dev-info">
+                            <div class="dev-badge"><i class="fa-solid fa-code"></i> Pengembang Lab Maya Interaktif</div>
+                            <h1>Indrawarni, S.Pd</h1>
+                            <h3>Guru Ekonomi - SMA (Fase E)</h3>
+                            
+                            <p style="background: #f8fafc; padding: 25px; border-left: 6px solid var(--secondary); border-radius: 12px; font-style: italic; color: #475569; font-size: 19px; line-height: 1.6;">
+                                "Modul Laboratorium Maya ini dirancang untuk mewujudkan pembelajaran Ekonomi yang berpusat pada peserta didik. Dengan pendekatan simulasi interaktif (Roleplay Konsultan Keuangan), siswa Fase E dapat lebih mudah membedakan peran masing-masing institusi dan produk keuangan di Indonesia secara kontekstual."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- AUDIO SYSTEM & LOGIC -->
+    <script>
+        // Scaling to fit screen strictly without scrolling
+        function resizeApp() {
+            const container = document.getElementById('app-container');
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            
+            const scaleX = windowWidth / 1280;
+            const scaleY = windowHeight / 720;
+            const scale = Math.min(scaleX, scaleY);
+            
+            container.style.transform = `scale(${scale})`;
+        }
+        window.addEventListener('resize', resizeApp);
+        resizeApp();
+
+        // Audio System Generator (No external files needed)
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playSound(type) {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(1000, now + 0.05);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'success') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.setValueAtTime(600, now + 0.1);
+                osc.frequency.setValueAtTime(800, now + 0.2);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.linearRampToValueAtTime(150, now + 0.2);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.2);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            }
+        }
+
+        // Add sound to tab buttons
+        document.addEventListener('click', (e) => {
+            if(e.target.classList.contains('tab-btn')) {
+                playSound('click');
+            }
+        });
+
+        // App Initialization
+        let progress = 0;
+        const progressFill = document.getElementById('progress-fill');
+        const btnStart = document.getElementById('btn-start');
+        const loadingUi = document.getElementById('loading-ui');
+
+        const loadInterval = setInterval(() => {
+            progress += 5;
+            progressFill.style.width = progress + '%';
+            if(progress >= 100) {
+                clearInterval(loadInterval);
+                setTimeout(() => {
+                    loadingUi.style.display = 'none';
+                    btnStart.style.display = 'inline-block';
+                }, 300);
+            }
+        }, 80);
+
+        function startApp() {
+            playSound('success');
+            document.getElementById('splash-screen').classList.remove('active');
+            document.getElementById('main-app').classList.add('active');
+            loadClient();
+        }
+
+        function switchTab(tabId, btnElement) {
+            const contents = document.querySelectorAll('.content-area');
+            contents.forEach(content => content.style.display = 'none');
+            
+            const btns = document.querySelectorAll('.tab-btn');
+            btns.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById('tab-' + tabId).style.display = 'flex';
+            btnElement.classList.add('active');
+        }
+
+        // --- SIMULATION LOGIC ---
+        const clients = [
+            {
+                text: `"Saya butuh dana tunai cepat hari ini juga untuk biaya rumah sakit anak. Saya tidak punya tabungan, tapi punya kalung emas yang bisa dijaminkan."`,
+                answer: 'Pegadaian',
+                explanation: "Pegadaian memberikan pinjaman dana tunai secara cepat dengan prosedur mudah asal ada agunan berupa barang berharga (emas)."
+            },
+            {
+                text: `"Saya ingin mengamankan masa depan keuangan keluarga saya jika sewaktu-waktu saya mengalami kecelakaan atau meninggal dunia."`,
+                answer: 'Asuransi',
+                explanation: "Asuransi Jiwa/Kesehatan berfungsi memberikan proteksi dan pengalihan risiko finansial dari nasabah ke perusahaan asuransi."
+            },
+            {
+                text: `"Saya mahasiswa dan baru mulai berbisnis online. Saya ingin tempat yang aman untuk menyimpan uang masuk-keluar harian bisnis saya."`,
+                answer: 'Bank',
+                explanation: "Bank adalah tempat paling tepat untuk menyimpan uang secara likuid (Tabungan/Giro) dan melayani lalu lintas pembayaran harian."
+            },
+            {
+                text: `"Saya punya uang menganggur yang cukup besar dan ingin berinvestasi untuk 10 tahun ke depan dengan imbal hasil (return) yang tinggi, saya siap dengan risikonya."`,
+                answer: 'Pasar Modal',
+                explanation: "Pasar Modal menawarkan instrumen investasi jangka panjang seperti Saham atau Reksa Dana dengan potensi return tinggi."
+            },
+            {
+                text: `"Saya adalah pegawai swasta berusia 30 tahun. Saya ingin mulai menyisihkan gaji agar mendapat santunan bulanan saat saya berhenti bekerja di usia 55 tahun nanti."`,
+                answer: 'Dana Pensiun',
+                explanation: "Lembaga Dana Pensiun secara spesifik mengelola dana untuk menjamin kesejahteraan masa tua setelah tidak lagi produktif."
+            }
+        ];
+
+        let currentClientIdx = 0;
+        let score = 0;
+        let answered = false;
+
+        function loadClient() {
+            if(currentClientIdx >= clients.length) {
+                document.getElementById('client-text').innerHTML = `<strong>Simulasi Selesai!</strong><br>Anda berhasil membantu semua klien. Skor Reputasi Anda: ${score}00`;
+                document.querySelector('.institutions-grid').style.display = 'none';
+                document.getElementById('btn-next-client').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('client-text').innerText = clients[currentClientIdx].text;
+            document.getElementById('client-count').innerText = `${currentClientIdx + 1} / ${clients.length}`;
+            document.querySelector('.institutions-grid').style.display = 'flex';
+            document.getElementById('btn-next-client').style.display = 'none';
+            
+            // Enable buttons
+            const cards = document.querySelectorAll('.inst-card');
+            cards.forEach(card => {
+                card.style.opacity = '1';
+                card.style.pointerEvents = 'auto';
+            });
+            
+            answered = false;
+        }
+
+        function checkSimulation(selectedInst) {
+            if(answered) return;
+            
+            const currentClient = clients[currentClientIdx];
+            const feedbackModal = document.getElementById('sim-feedback');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDesc = document.getElementById('feedback-desc');
+
+            answered = true;
+
+            // Disable other buttons visually
+            const cards = document.querySelectorAll('.inst-card');
+            cards.forEach(card => {
+                if(!card.innerHTML.includes(selectedInst)) {
+                    card.style.opacity = '0.4';
+                }
+                card.style.pointerEvents = 'none';
+            });
+
+            if(selectedInst === currentClient.answer) {
+                playSound('success');
+                score += 2;
+                document.getElementById('sim-score').innerText = score * 100;
+                
+                feedbackIcon.innerHTML = '<i class="fa-solid fa-circle-check success-icon"></i>';
+                feedbackTitle.innerText = "Tepat Sekali!";
+                feedbackTitle.style.color = "#10b981";
+            } else {
+                playSound('error');
+                feedbackIcon.innerHTML = '<i class="fa-solid fa-circle-xmark error-icon"></i>';
+                feedbackTitle.innerText = "Kurang Tepat";
+                feedbackTitle.style.color = "#ef4444";
+            }
+
+            feedbackDesc.innerText = currentClient.explanation;
+            feedbackModal.classList.add('show');
+            
+            document.getElementById('btn-next-client').style.display = 'flex';
+
+            // Auto hide modal after 4 seconds
+            setTimeout(() => {
+                feedbackModal.classList.remove('show');
+            }, 4000);
+        }
+
+        function nextClient() {
+            playSound('click');
+            document.getElementById('sim-feedback').classList.remove('show');
+            currentClientIdx++;
+            loadClient();
+        }
+
+        function resetSim() {
+            playSound('error');
+            currentClientIdx = 0;
+            score = 0;
+            document.getElementById('sim-score').innerText = '0';
+            document.getElementById('sim-feedback').classList.remove('show');
+            loadClient();
+        }
+
+        // --- LKPD LOGIC ---
+        function checkLKPD() {
+            const ans1 = document.getElementById('lkpd-1').value;
+            const ans2 = document.getElementById('lkpd-2').value;
+            const ans3 = document.getElementById('lkpd-3').value;
+
+            const feedback = document.getElementById('lkpd-feedback');
+            
+            if(!ans1 || !ans2 || !ans3) {
+                playSound('error');
+                feedback.innerText = "Mohon pilih semua jawaban terlebih dahulu!";
+                feedback.style.backgroundColor = "#fee2e2";
+                feedback.style.color = "#dc2626";
+                feedback.style.border = "1px solid #fca5a5";
+                feedback.style.display = "block";
+                return;
+            }
+
+            let lkpdScore = 0;
+            if(ans1 === 'leasing') lkpdScore++;
+            if(ans2 === 'modal') lkpdScore++;
+            if(ans3 === 'pensiun') lkpdScore++;
+
+            if(lkpdScore === 3) {
+                playSound('success');
+                feedback.innerHTML = "<i class='fa-solid fa-medal'></i> Sempurna! Pemahaman Anda tentang Lembaga Keuangan sangat baik.";
+                feedback.style.backgroundColor = "#ecfdf5";
+                feedback.style.color = "#047857";
+                feedback.style.border = "1px solid #6ee7b7";
+            } else {
+                playSound('error');
+                feedback.innerHTML = `Anda menjawab benar ${lkpdScore} dari 3 soal. Silakan pelajari kembali modul Teori.`;
+                feedback.style.backgroundColor = "#fffbeb";
+                feedback.style.color = "#b45309";
+                feedback.style.border = "1px solid #fcd34d";
+            }
+            feedback.style.display = "block";
+        }
+    </script>
+</body>
+</html>
